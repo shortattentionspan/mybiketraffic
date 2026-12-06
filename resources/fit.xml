@@ -6,7 +6,7 @@
 	    chartTitle="@Strings.mybiketraffic_count_label"
 	    dataLabel="@Strings.mybiketraffic_count_label"
 	    unitLabel="@Strings.mybiketraffic_units_label"
-	    fillColor="#ff0000"
+	    fillColor="#FF0000"
 	    />
 	    <fitField id="3"
         displayInChart="false"
