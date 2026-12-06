@@ -19,7 +19,7 @@ class MyBikeTrafficApp extends Application.AppBase {
 
     //! Return the initial view of your application here
     function getInitialView() {
-        return [ new MyBikeTrafficView([readProp("displayTotal", true), readProp("displayLap", false), readProp("displaySpeedRelative", false), readProp("displaySpeedAbsolute", false), readProp("displaySpeedLast", false), readProp("displayClosestDist", false), readProp("displayMode", 0), readProp("graphRange", 150)]) ];
+        return [ new MyBikeTrafficView([readProp("displayTotalPosition", 1), readProp("displayLapPosition", 0), readProp("displaySpeedRelativePosition", 0), readProp("displaySpeedAbsolutePosition", 2), readProp("displaySpeedLastPosition", 0), readProp("displayClosestDistPosition", 0), readProp("displayMode", 0), readProp("graphRange", 150)]) ];
     }
 
     // read an app setting, falling back to the default if it is missing

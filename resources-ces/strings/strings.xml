@@ -1,4 +1,4 @@
-<!-- Modified by Mark, 2026: app renamed. Original work: kartoone/mybiketraffic, Apache License 2.0 (see LICENSE). -->
+<!-- Modified by Mark, 2026: app renamed, settings strings added. Original work: kartoone/mybiketraffic, Apache License 2.0 (see LICENSE). -->
 <strings>
     <string id="AppName">MyBikeTraffic Graf</string>
     <string id="label">Poc</string>
@@ -26,4 +26,23 @@
     <string id="ml3_aspd">Max</string>
     <string id="ml3_lspd">POS</string>
     <string id="ml3_dist">Min</string>
+
+    <!-- settings strings (moved from resources-ces/settings.xml so the Czech build no longer overrides the setting defaults) -->
+    <string id="totalTitle">Zobrazit celkový počet vozidel</string>
+    <string id="lapTitle">Zobrazit počet vozidel v aktuálním okruhu</string>
+    <string id="speedTitleRelative">Zobrazit přibližovací rychlost (relativní)</string>
+    <string id="speedTitleAbsolute">Zobrazit rychlost vozidla (absolutní)</string>
+    <string id="speedTitleLast">Zobrazit rychlost posledního vozidla (absolutní)</string>
+    <string id="distanceTitle">Zobrazit vzdálenost nejbližšího vozidla</string>
+    <string id="groupDisplay">Vyberte zobrazovaná pole a jejich pořadí</string>
+    <string id="groupDisplayDescription">Vypnuto pole skryje. Čísla určují pořadí zobrazení. Výchozí je počet vozidel a pak absolutní rychlost.</string>
+    <string id="Off">Vypnuto</string>
+    <string id="displayModeTitle">Režim zobrazení</string>
+    <string id="modeText">Text (čísla)</string>
+    <string id="modeGraph">Graf (vzdálenost v čase)</string>
+    <string id="graphRangeTitle">Rozsah vzdálenosti grafu</string>
+    <string id="range50">50 m (165 ft)</string>
+    <string id="range100">100 m (330 ft)</string>
+    <string id="range150">150 m (490 ft)</string>
+    <string id="range200">200 m (655 ft)</string>
 </strings>

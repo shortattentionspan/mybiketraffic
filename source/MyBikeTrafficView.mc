@@ -51,6 +51,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	hidden var labelX as Lang.Array<Lang.Numeric> = [0, 0]; // array of X coordinates (only two entries for vertical layout strategy, as many entries as data values being displayed for horizontal layout) 
 	hidden var labelY as Lang.Array<Lang.Numeric> = [0, 0]; // array of Y coordinates (only two entries for horizontal layout strategy, as many entries as data values being displayed for horizontal layout)
 	hidden var numFields = 0; // this ends up being a count of the array below which is read from the app settings
+	hidden var displayedFields as Lang.Array<Lang.Number> = [0]; // field ids in the order the user chose
 	hidden var whichFields as Lang.Array<Lang.Number> = [1, 0, 0, 0, 0, 0]; // positional array ... position 0 - total count, position 1 - lap count, position 2 - approach speed, position 3 - absolute vehicle speed, position 4 - last vehicle speed, position 5 - closest vehicle distance... 0 means don't include, 1 means include ... if ALL FOUR are zero then just display total count 
 	
 	hidden var testString = "8";   // start out using small text string for font layout ... change this as the counts get larger
@@ -76,12 +77,21 @@ class MyBikeTrafficView extends WatchUi.DataField {
         metric = sys.distanceUnits != System.UNIT_STATUTE;
 
         // get app settings (passed from the Application class when constructing this view) to determine which fields to display
-        whichFields[0] = properties[0] ? 1 : 0;
-        whichFields[1] = properties[1] ? 1 : 0;
-        whichFields[2] = properties[2] ? 1 : 0;
-        whichFields[3] = properties[3] ? 1 : 0;
-		whichFields[4] = properties[4] ? 1 : 0;
-		whichFields[5] = properties[5] ? 1 : 0;
+        // properties[0..5] are display positions (0 = off, 1..6 = order), the same scheme as current upstream
+        displayedFields = [];
+        for (var slot = 1; slot <= whichFields.size(); slot++) {
+        	for (var f = 0; f < whichFields.size(); f++) {
+        		if (properties[f] == slot) {
+        			displayedFields.add(f);
+        		}
+        	}
+        }
+        for (var f = 0; f < whichFields.size(); f++) {
+        	whichFields[f] = (properties[f] != null && properties[f] > 0) ? 1 : 0;
+        	if (properties[f] != null && properties[f] > whichFields.size()) {
+        		displayedFields.add(f);
+        	}
+        }
 
 		// graph mode replaces the text fields; text stays the default
 		if (properties[6] == 1 || demoBuild()) {
@@ -105,7 +115,8 @@ class MyBikeTrafficView extends WatchUi.DataField {
         // setup the labels based on how many fields displayed
         switch (numFields) {
         	case 0:
-        		whichFields[2] = 1;
+        		whichFields[0] = 1;
+        		displayedFields = [0];
         		numFields = 1;
         		// no break here so that we also setup the labels correctly by executing case 1
         	case 1:
@@ -342,7 +353,8 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	    	dc.setColor(lblColor, Graphics.COLOR_TRANSPARENT);
 	    	var i;
 	    	var labeli = 0;
-	    	for (i=0; i<whichFields.size(); i++) {
+	    	for (var n=0; n<displayedFields.size(); n++) {
+	    	  i = displayedFields[n];
 	    	  if (whichFields[i] == 1) {
 	    	    dc.drawText(labelX[0], labelY[labeli], mLabelFont, mLabels[i], Graphics.TEXT_JUSTIFY_RIGHT);
 	    	    labeli = labeli + 1;
@@ -352,7 +364,8 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	        // Now let's draw the values
 	        dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
 	        var valuei = 0;
-	        for (i=0; i<whichFields.size(); i++) {
+	        for (var n=0; n<displayedFields.size(); n++) {
+	          i = displayedFields[n];
 	    	  if (whichFields[i] == 1) {
 	    	  	var valstr;
 	    	  	switch(i) {
@@ -383,7 +396,8 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	    	dc.setColor(lblColor, Graphics.COLOR_TRANSPARENT);
 	    	var i;
 	    	var labeli = 0;
-	    	for (i=0; i<whichFields.size(); i++) {
+	    	for (var n=0; n<displayedFields.size(); n++) {
+	    	  i = displayedFields[n];
 	    	  if (whichFields[i] == 1) {
 	    	    dc.drawText(labelX[labeli], labelY[0], mLabelFont, mLabels[i], Graphics.TEXT_JUSTIFY_CENTER);
 	    	    labeli = labeli + 1;
@@ -393,7 +407,8 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	        // Now let's draw the values
 	        dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
 	        var valuei = 0;
-	        for (i=0; i<whichFields.size(); i++) {
+	        for (var n=0; n<displayedFields.size(); n++) {
+	          i = displayedFields[n];
 	    	  if (whichFields[i] == 1) {
 	    	  	var valstr;
 	    	  	switch(i) {

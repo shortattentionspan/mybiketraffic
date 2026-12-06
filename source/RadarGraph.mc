@@ -122,7 +122,8 @@ class RadarGraph {
 			for (var gx = x + 2; gx < x + w - 1; gx += 4) {
 				dc.drawPoint(gx, gy);
 			}
-			if (h > fh * 2) {
+			// only label the lines when there is room for the text between them (small fields get bare grid lines)
+			if (step * h / mRangeM >= fh + 2) {
 				var lbl = metric ? (d + 0.5).toNumber() + "m" : (d * 3.28084 + 0.5).toNumber() + "ft";
 				dc.drawText(x + 3, gy - fh, tickFont, lbl, Graphics.TEXT_JUSTIFY_LEFT);
 			}
