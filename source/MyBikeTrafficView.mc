@@ -339,7 +339,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
         dc.clear();
 
         if (mGraph != null) {
-        	drawGraph(dc, fgColor, bgColor, countstr);
+        	drawGraph(dc, fgColor, bgColor, [countstr, lapstr, spdstr + unitsstr, absstr + unitsstr, laststr + unitsstr, diststr + dunitsstr]);
         	return;
         }
 
@@ -437,7 +437,8 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	    }
     }
     
-    function drawGraph(dc, fgColor, bgColor, countstr) {
+    // values[] holds the display strings for each text field (same indexes as whichFields)
+    function drawGraph(dc, fgColor, bgColor, values as Lang.Array<Lang.String>) {
     	if (mGraphW <= 0) {
     		layoutGraph(dc.getWidth(), dc.getHeight());
     	}
@@ -450,10 +451,23 @@ class MyBikeTrafficView extends WatchUi.DataField {
     		dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
     		dc.drawText(mGraphX + mGraphW / 2, mGraphY + (mGraphH - fh) / 2, font, "No radar", Graphics.TEXT_JUSTIFY_CENTER);
     	}
-    	// vehicle count in the bottom left corner (far range, oldest data) when the activity is recording
-    	if (!mFitContributor.disabled && mGraphH > fh * 2) {
-    		dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
-    		dc.drawText(mGraphX + 3, mGraphY + mGraphH - fh - 1, font, mLabelsTHREE[0] + " " + countstr, Graphics.TEXT_JUSTIFY_LEFT);
+    	// the selected text fields, in the chosen order, along the bottom edge (far range, oldest data);
+    	// fields that don't fit in the width are left off
+    	if (mGraphH > fh * 2) {
+    		var line = "";
+    		for (var n = 0; n < displayedFields.size(); n++) {
+    			var f = displayedFields[n];
+    			var item = mLabelsTHREE[f] + " " + values[f];
+    			var next = line.length() == 0 ? item : line + "  " + item;
+    			if (dc.getTextWidthInPixels(next, font) > mGraphW - 6) {
+    				break;
+    			}
+    			line = next;
+    		}
+    		if (line.length() > 0) {
+    			dc.setColor(fgColor, bgColor); // solid background so the text stays readable over the plot
+    			dc.drawText(mGraphX + 2, mGraphY + mGraphH - fh - 1, font, line, Graphics.TEXT_JUSTIFY_LEFT);
+    		}
     	}
     }
 
