@@ -5,11 +5,12 @@ using Toybox.WatchUi;
 using Toybox.FitContributor;
 using Toybox.Sensor;
 using Toybox.AntPlus;
+using Toybox.Lang;
 
 class MyBikeTrafficFitContributions {
 
 	// radar related attributes
-	var bikeRadar;  
+	var bikeRadar as AntPlus.BikeRadar;  
 	
 	// vehicle count related attributes
 	// raw count of number of vehicles
@@ -118,7 +119,7 @@ class MyBikeTrafficFitContributions {
         var radarInfo = bikeRadar.getRadarInfo();
 		var rangeInfo = new [RANGETARGETS];
 		var speedInfo = new [SPEEDTARGETS];
-        if (radarInfo) {
+        if (radarInfo instanceof Lang.Array) {
         	disabled = false;
 			for (var i=0;i<RANGETARGETS;i++) {
 			  rangeInfo[i] = radarInfo[i].range.toNumber();

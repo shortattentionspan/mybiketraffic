@@ -1,6 +1,6 @@
-<!-- Modified by Mark, 2026: added settings strings. Original work: kartoone/mybiketraffic, Apache License 2.0 (see LICENSE). -->
+<!-- Modified by Mark, 2026: app renamed to MyBikeTraffic Graph. Original work: kartoone/mybiketraffic, Apache License 2.0 (see LICENSE). -->
 <strings>
-    <string id="AppName">MyBikeTraffic</string>
+    <string id="AppName">MyBikeTraffic Graph</string>
     <string id="label">VC</string>
     <string id="mybiketraffic_count_label">Vehicle Count</string>
     <string id="mybiketraffic_lapcount_label">Lap Vehicle Count</string>
@@ -26,13 +26,4 @@
     <string id="ml3_aspd">Abs</string>
     <string id="ml3_lspd">LAST</string>
     <string id="ml3_dist">Dist</string>
-
-    <string id="Settings">Settings</string>
-
-    <string id="displayTotal">Display Cumulative Vehicles</string>
-    <string id="displayLap">Display Lap</string>
-    <string id="displaySpeedRelative">Display Relative Speed</string>
-    <string id="displaySpeedAbsolute">Display Absolute Speed</string>
-    <string id="displaySpeedLast">Diasplay Speed of Last Vehicle</string>
-    <string id="displayClosestDist">Display Distance of Closest Vehicle</string>        
 </strings>

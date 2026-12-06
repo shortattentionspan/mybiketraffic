@@ -8,7 +8,7 @@
 <property id="displaySpeedAbsolute" type="boolean">false</property>
 <property id="displaySpeedLast" type="boolean">false</property>
 <property id="displayClosestDist" type="boolean">false</property>
-<property id="displayMode" type="number">0</property>
+<property id="displayMode" type="number">1</property>
 <property id="graphRange" type="number">150</property>
 </properties>
 

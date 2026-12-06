@@ -4,10 +4,11 @@
 using Toybox.WatchUi;
 using Toybox.Graphics;
 using Toybox.Sensor;
+using Toybox.Lang;
 
 // so there is a little bit of trickery here ... the index in the array corresponds to the font constant 
 // ... so no need to reference the array (but probably should) once you have found the index for the font that fits
-var fonts = [Graphics.FONT_XTINY,Graphics.FONT_TINY,Graphics.FONT_SMALL,Graphics.FONT_MEDIUM,Graphics.FONT_LARGE,
+var fonts as Lang.Array<Graphics.FontDefinition> = [Graphics.FONT_XTINY,Graphics.FONT_TINY,Graphics.FONT_SMALL,Graphics.FONT_MEDIUM,Graphics.FONT_LARGE,
              Graphics.FONT_NUMBER_MILD,Graphics.FONT_NUMBER_MEDIUM,Graphics.FONT_NUMBER_HOT,Graphics.FONT_NUMBER_THAI_HOT];
              
 class MyBikeTrafficView extends WatchUi.DataField {
@@ -17,7 +18,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	
 	// layout related vars
 	// cannot use the strings file when drawing directly onto dc
-	hidden var mLabels;
+	hidden var mLabels as Lang.Array = [];
 	hidden var mLabelsONE = [
 		WatchUi.loadResource($.Rez.Strings.ml1_vc), 
 		WatchUi.loadResource($.Rez.Strings.ml1_lvc), 
@@ -34,7 +35,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
 		WatchUi.loadResource($.Rez.Strings.ml2_lspd), 
 		WatchUi.loadResource($.Rez.Strings.ml2_dist) 
 	];
-	hidden var mLabelsTHREE = [
+	hidden var mLabelsTHREE as Lang.Array = [
 		WatchUi.loadResource($.Rez.Strings.ml3_vc), 
 		WatchUi.loadResource($.Rez.Strings.ml3_lvc), 
 		WatchUi.loadResource($.Rez.Strings.ml3_rspd), 
@@ -47,10 +48,10 @@ class MyBikeTrafficView extends WatchUi.DataField {
     hidden var mLabelFont = Graphics.FONT_SMALL;
     hidden var mValueFont = Graphics.FONT_MEDIUM;
     hidden var mUnitsFont = Graphics.FONT_XTINY; // always use tiny font for kph/mph
-	hidden var labelX; // array of X coordinates (only two entries for vertical layout strategy, as many entries as data values being displayed for horizontal layout) 
-	hidden var labelY; // array of Y coordinates (only two entries for horizontal layout strategy, as many entries as data values being displayed for horizontal layout)
+	hidden var labelX as Lang.Array<Lang.Numeric> = [0, 0]; // array of X coordinates (only two entries for vertical layout strategy, as many entries as data values being displayed for horizontal layout) 
+	hidden var labelY as Lang.Array<Lang.Numeric> = [0, 0]; // array of Y coordinates (only two entries for horizontal layout strategy, as many entries as data values being displayed for horizontal layout)
 	hidden var numFields = 0; // this ends up being a count of the array below which is read from the app settings
-	hidden var whichFields = [1, 0, 0, 0, 0, 0]; // positional array ... position 0 - total count, position 1 - lap count, position 2 - approach speed, position 3 - absolute vehicle speed, position 4 - last vehicle speed, position 5 - closest vehicle distance... 0 means don't include, 1 means include ... if ALL FOUR are zero then just display total count 
+	hidden var whichFields as Lang.Array<Lang.Number> = [1, 0, 0, 0, 0, 0]; // positional array ... position 0 - total count, position 1 - lap count, position 2 - approach speed, position 3 - absolute vehicle speed, position 4 - last vehicle speed, position 5 - closest vehicle distance... 0 means don't include, 1 means include ... if ALL FOUR are zero then just display total count 
 	
 	hidden var testString = "8";   // start out using small text string for font layout ... change this as the counts get larger
     hidden var totalDigits = 2; 	// this is the total digit count for both the vehicle count field and lap count field ... assume 4
@@ -67,7 +68,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	hidden var mGraphH = 0;
 	hidden var mDemoT = 0; // only used by the simulator demo build
 
-    function initialize(properties) {
+    function initialize(properties as Lang.Array) {
         DataField.initialize();
 
         // get device settings to determine whether metric or statue units
@@ -128,10 +129,10 @@ class MyBikeTrafficView extends WatchUi.DataField {
       	return num<1000?num<100?num<10?1:2:num<1000?3:4:5;
     }
 
-    function selectFont(dc, width, height) {
+    function selectFont(dc as Graphics.Dc, width, height) {
         //var testString = "88.88"; //Dummy string to test data width
         var fontIdx;
-        var dimensions;
+        var dimensions = [0, 0];
         //Search through fonts from biggest to smallest
         for (fontIdx = (fonts.size() - 1); fontIdx > 0; fontIdx--) {
             dimensions = dc.getTextDimensions(testString, fonts[fontIdx]);

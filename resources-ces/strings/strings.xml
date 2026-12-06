@@ -1,5 +1,6 @@
+<!-- Modified by Mark, 2026: app renamed. Original work: kartoone/mybiketraffic, Apache License 2.0 (see LICENSE). -->
 <strings>
-    <string id="AppName">MyBikeTraffic</string>
+    <string id="AppName">MyBikeTraffic Graf</string>
     <string id="label">Poc</string>
     <string id="mybiketraffic_count_label">Počet vozidel</string>
     <string id="mybiketraffic_lapcount_label">Počet kol</string>

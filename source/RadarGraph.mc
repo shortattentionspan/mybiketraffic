@@ -3,6 +3,8 @@
 
 using Toybox.Graphics;
 using Toybox.System;
+using Toybox.Lang;
+using Toybox.AntPlus;
 
 // Rolling distance-vs-time plot of the bike radar targets.
 // One column is recorded per compute() call (about once a second). The newest
@@ -22,8 +24,8 @@ class RadarGraph {
 	const MATCH_AHEAD = 6;
 
 	hidden var mCols;      // number of columns kept (enough for the full screen width)
-	hidden var mRanges;    // ByteArray [mCols * TARGETS], 0 = empty slot
-	hidden var mThreats;   // ByteArray [mCols * TARGETS], ANT+ threat level of each slot
+	hidden var mRanges as Lang.ByteArray;    // ByteArray [mCols * TARGETS], 0 = empty slot
+	hidden var mThreats as Lang.ByteArray;   // ByteArray [mCols * TARGETS], ANT+ threat level of each slot
 	hidden var mHead = 0;  // index of the next column to write
 	hidden var mFilled = 0;
 	hidden var mRangeM;    // full-scale distance in metres
@@ -37,7 +39,7 @@ class RadarGraph {
 	}
 
 	// radarInfo is the array returned by AntPlus.BikeRadar.getRadarInfo(), or null if no radar
-	function addSample(radarInfo) {
+	function addSample(radarInfo as Lang.Array<AntPlus.RadarTarget>?) {
 		var base = mHead * TARGETS;
 		if (radarInfo == null) {
 			for (var i = 0; i < TARGETS; i++) {
@@ -52,7 +54,7 @@ class RadarGraph {
 				var t = 0;
 				if (i < n && radarInfo[i] != null && radarInfo[i].threat != 0 && radarInfo[i].range != null) {
 					r = radarInfo[i].range.toNumber();
-					t = radarInfo[i].threat;
+					t = radarInfo[i].threat as Lang.Number;
 					if (r < 1) { r = 1; }
 					if (r > MAX_R) { r = MAX_R; }
 				}
@@ -64,7 +66,7 @@ class RadarGraph {
 	}
 
 	// same as addSample but from plain arrays of ranges (metres) and threat levels, used by the simulator demo
-	function addRanges(ranges, threats) {
+	function addRanges(ranges as Lang.Array<Lang.Number>, threats as Lang.Array<Lang.Number>) {
 		var base = mHead * TARGETS;
 		for (var i = 0; i < TARGETS; i++) {
 			var r = 0;
