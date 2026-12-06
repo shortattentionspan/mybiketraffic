@@ -1,0 +1,4 @@
+# Simulator-only build with synthetic radar traffic for checking graph mode.
+# Never side-load this build to a real device.
+project.manifest = manifest.xml
+base.excludeAnnotations = noGraphDemo

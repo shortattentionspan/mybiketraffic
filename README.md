@@ -11,3 +11,13 @@ The total vehicle count and closest passing speed are both stored in the .FIT fi
 Individual records within the .FIT file are also modified by adding two DeveloperFields. The first is all EIGHT of the tracked vehicle ranges. The second is all EIGHT of the tracked vehicle speeds. I was able to squeeze this many into the app by converting the storage from floating point numbers to signed and unsigned half words and bytes. 
 
 NOTE about speeds ... the speeds recorded are RELATIVE speeds. Many people report these speeds as not too accurate (myself included), but that is because the radar itself is far too small and underpowered to get highly accurate speed readings. It's just "ballpark" or "bucket" readings. I still think the data is valuable, but it would be GREAT if Garmin introduced a newer higher accuracy model. 
+## Graph mode (fork addition)
+
+Modified by Mark, 2026. Set **Display mode** to **Graph** in the data field settings to replace the numbers with a
+rolling plot of the radar targets: distance down the screen (0 = your bike at the top), time across it (newest on the
+right, 2 pixels per second). A car that stays on radar draws a line that climbs towards the top as it closes in;
+orange = approaching, red = fast approaching. **Graph distance range** sets the full-scale distance (50 to 200 m).
+Text mode remains the default.
+
+To check the graph in the simulator without a radar, build with `demo.jungle`, which forces graph mode and feeds
+synthetic traffic. Never side-load the demo build to a device.

@@ -2,3 +2,5 @@
 .DS_Store
 bin/MyBikeTraffic.prg
 bin/MyBikeTraffic.prg.debug.xml
+
+bin/sim/

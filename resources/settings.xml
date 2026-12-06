@@ -1,3 +1,4 @@
+<!-- Modified by Mark, 2026: added graph mode settings. Original work: kartoone/mybiketraffic, Apache License 2.0 (see LICENSE). -->
 <resources>
 
 <properties>
@@ -7,6 +8,8 @@
 <property id="displaySpeedAbsolute" type="boolean">false</property>
 <property id="displaySpeedLast" type="boolean">false</property>
 <property id="displayClosestDist" type="boolean">false</property>
+<property id="displayMode" type="number">0</property>
+<property id="graphRange" type="number">150</property>
 </properties>
 
 <strings>
@@ -16,6 +19,14 @@
 <string id="speedTitleAbsolute">Display vehicle speed (absolute)</string>
 <string id="speedTitleLast">Display last vehicle speed (absolute)</string>
 <string id="distanceTitle">Display closest vehicle distance</string>
+<string id="displayModeTitle">Display mode</string>
+<string id="modeText">Text (numbers)</string>
+<string id="modeGraph">Graph (distance vs time)</string>
+<string id="graphRangeTitle">Graph distance range</string>
+<string id="range50">50 m (165 ft)</string>
+<string id="range100">100 m (330 ft)</string>
+<string id="range150">150 m (490 ft)</string>
+<string id="range200">200 m (655 ft)</string>
 </strings>
 
 <settings>
@@ -25,6 +36,8 @@
 	<setting propertyKey="@Properties.displaySpeedAbsolute" title="@Strings.speedTitleAbsolute"><settingConfig type="boolean" /></setting>
 	<setting propertyKey="@Properties.displaySpeedLast" title="@Strings.speedTitleLast"><settingConfig type="boolean" /></setting>
 	<setting propertyKey="@Properties.displayClosestDist" title="@Strings.distanceTitle"><settingConfig type="boolean" /></setting>
+	<setting propertyKey="@Properties.displayMode" title="@Strings.displayModeTitle"><settingConfig type="list"><listEntry value="0">@Strings.modeText</listEntry><listEntry value="1">@Strings.modeGraph</listEntry></settingConfig></setting>
+	<setting propertyKey="@Properties.graphRange" title="@Strings.graphRangeTitle"><settingConfig type="list"><listEntry value="50">@Strings.range50</listEntry><listEntry value="100">@Strings.range100</listEntry><listEntry value="150">@Strings.range150</listEntry><listEntry value="200">@Strings.range200</listEntry></settingConfig></setting>
 </settings>
 
 </resources>

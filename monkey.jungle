@@ -1,1 +1,4 @@
 project.manifest = manifest.xml
+
+# The simulator demo traffic generator is only built by demo.jungle.
+base.excludeAnnotations = graphDemo

@@ -1,3 +1,6 @@
+// Modified by Mark, 2026: optional radar graph mode (see RadarGraph.mc).
+// Original work: kartoone/mybiketraffic, licensed under the Apache License 2.0 (see LICENSE).
+
 using Toybox.WatchUi;
 using Toybox.FitContributor;
 using Toybox.Sensor;

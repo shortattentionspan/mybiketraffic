@@ -1,3 +1,4 @@
+<!-- Modified by Mark, 2026: added settings strings. Original work: kartoone/mybiketraffic, Apache License 2.0 (see LICENSE). -->
 <strings>
     <string id="AppName">MyBikeTraffic</string>
     <string id="label">VC</string>

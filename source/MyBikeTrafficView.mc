@@ -1,3 +1,6 @@
+// Modified by Mark, 2026: optional radar graph mode (see RadarGraph.mc).
+// Original work: kartoone/mybiketraffic, licensed under the Apache License 2.0 (see LICENSE).
+
 using Toybox.WatchUi;
 using Toybox.Graphics;
 using Toybox.Sensor;
@@ -56,23 +59,40 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	// this is where all the real computational work happens - MyBikeTrafficFitConributions
 	hidden var mFitContributor; 
 	
-    function initialize() { //properties) {
+	// optional graph mode (displayMode setting = 1): distance-vs-time plot of the radar targets
+	hidden var mGraph = null;
+	hidden var mGraphX = 0;
+	hidden var mGraphY = 0;
+	hidden var mGraphW = 0;
+	hidden var mGraphH = 0;
+	hidden var mDemoT = 0; // only used by the simulator demo build
+
+    function initialize(properties) {
         DataField.initialize();
-        
+
         // get device settings to determine whether metric or statue units
         var sys = System.getDeviceSettings();
         metric = sys.distanceUnits != System.UNIT_STATUTE;
 
         // get app settings (passed from the Application class when constructing this view) to determine which fields to display
-        /*whichFields[0] = 0 ; //properties[0] ? 1 : 0;
+        whichFields[0] = properties[0] ? 1 : 0;
         whichFields[1] = properties[1] ? 1 : 0;
-        whichFields[2] = 1 ; //properties[2] ? 1 : 0;
+        whichFields[2] = properties[2] ? 1 : 0;
         whichFields[3] = properties[3] ? 1 : 0;
 		whichFields[4] = properties[4] ? 1 : 0;
-		whichFields[5] = 1 ; //properties[5] ? 1 : 0;*/
-        
+		whichFields[5] = properties[5] ? 1 : 0;
+
+		// graph mode replaces the text fields; text stays the default
+		if (properties[6] == 1 || demoBuild()) {
+			var range = properties[7];
+			if (range == null || range < 20 || range > 250) {
+				range = 150;
+			}
+			mGraph = new RadarGraph(range);
+		}
+
         // manually set how many and which fields visible to debug drawing the layout
-         whichFields = [0, 0, 1, 0, 0, 1];
+        // whichFields = [0, 0, 1, 0, 0, 1];
         
         // for simplicity, let's count how many fields are displayed
         var i;
@@ -130,6 +150,9 @@ class MyBikeTrafficView extends WatchUi.DataField {
 //    	System.println("onLayout");
         var width = dc.getWidth();
         var height = dc.getHeight();
+        if (mGraph != null) {
+        	layoutGraph(width, height);
+        }
         var top = 5;
 //        mLabelDebug = width + " " + height + " " + top;
         
@@ -184,8 +207,64 @@ class MyBikeTrafficView extends WatchUi.DataField {
 //        return true;
     }
 
+    // plot area for graph mode: a small border all round, pulled in further on
+    // the sides of the field that are clipped by a round screen
+    function layoutGraph(width, height) {
+    	var border = 3;
+    	var flags = getObscurityFlags();
+    	var left = border;
+    	var right = border;
+    	var top = border;
+    	var bottom = border;
+    	if (flags & OBSCURE_LEFT) { left = left + width / 10; }
+    	if (flags & OBSCURE_RIGHT) { right = right + width / 10; }
+    	if (flags & OBSCURE_TOP) { top = top + height / 8; }
+    	if (flags & OBSCURE_BOTTOM) { bottom = bottom + height / 8; }
+    	mGraphX = left;
+    	mGraphY = top;
+    	mGraphW = width - left - right;
+    	mGraphH = height - top - bottom;
+    }
+
+    // the simulator demo build always shows the graph
+    (:noGraphDemo)
+    function demoBuild() { return false; }
+    (:graphDemo)
+    function demoBuild() { return true; }
+
+    // record one column of radar targets per compute() call, whether or not the activity timer is running
+    (:noGraphDemo)
+    function sampleGraph() {
+    	mGraph.addSample(mFitContributor.bikeRadar.getRadarInfo());
+    }
+
+    // simulator demo build only (demo.jungle): synthetic traffic so the graph can be checked without a radar
+    (:graphDemo)
+    function sampleGraph() {
+    	mDemoT = mDemoT + 1;
+    	var ranges = [0, 0, 0, 0, 0, 0, 0, 0];
+    	var threats = [0, 0, 0, 0, 0, 0, 0, 0];
+    	var n = 0;
+    	// each car: [start second within a 40 s cycle, closing speed m/s, entry range m]
+    	var cars = [[0, 6, 140], [9, 11, 140], [22, 4, 90], [27, 9, 140]];
+    	for (var c = 0; c < cars.size(); c++) {
+    		var age = (mDemoT - cars[c][0]) % 40;
+    		if (age < 0) { age = age + 40; }
+    		var r = cars[c][2] - age * cars[c][1];
+    		if (r > 2 && n < 8) {
+    			ranges[n] = r;
+    			threats[n] = cars[c][1] > 8 ? 2 : 1;
+    			n++;
+    		}
+    	}
+    	mGraph.addRanges(ranges, threats);
+    }
+
     function compute(info) {
         mFitContributor.compute(info);
+        if (mGraph != null) {
+        	sampleGraph();
+        }
         // see if we need to update fonts
         var newtotalDigits = countDigits(whichFields[0]*mFitContributor.count)+countDigits(whichFields[1]*mFitContributor.lapcount);
         if (newtotalDigits > totalDigits) {
@@ -246,7 +325,12 @@ class MyBikeTrafficView extends WatchUi.DataField {
         // The following two lines are probably unnecessary b/c View.onUpdate(dc) does this ... but JUST IN CASE...
         dc.setColor(fgColor, bgColor);
         dc.clear();
-        
+
+        if (mGraph != null) {
+        	drawGraph(dc, fgColor, bgColor, countstr);
+        	return;
+        }
+
         // flag var for displaying units at appropriate place(s)
         var speedflag = false;
 		var distflag = false;
@@ -337,6 +421,26 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	    }
     }
     
+    function drawGraph(dc, fgColor, bgColor, countstr) {
+    	if (mGraphW <= 0) {
+    		layoutGraph(dc.getWidth(), dc.getHeight());
+    	}
+    	var gridColor = (bgColor == Graphics.COLOR_WHITE) ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY;
+    	mGraph.draw(dc, mGraphX, mGraphY, mGraphW, mGraphH, fgColor, gridColor, metric);
+
+    	var font = Graphics.FONT_XTINY;
+    	var fh = dc.getFontHeight(font);
+    	if (mGraph.noRadar()) {
+    		dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
+    		dc.drawText(mGraphX + mGraphW / 2, mGraphY + (mGraphH - fh) / 2, font, "No radar", Graphics.TEXT_JUSTIFY_CENTER);
+    	}
+    	// vehicle count in the bottom left corner (far range, oldest data) when the activity is recording
+    	if (!mFitContributor.disabled && mGraphH > fh * 2) {
+    		dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
+    		dc.drawText(mGraphX + 3, mGraphY + mGraphH - fh - 1, font, mLabelsTHREE[0] + " " + countstr, Graphics.TEXT_JUSTIFY_LEFT);
+    	}
+    }
+
     // activity has ended
     // handle resetting count to 0 after activity has ended
     function onTimerReset() {
