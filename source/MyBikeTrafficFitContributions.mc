@@ -123,7 +123,7 @@ class MyBikeTrafficFitContributions {
 			for (var i=0;i<SPEEDTARGETS;i++) {
 		  	  speedInfo[i] = radarInfo[i].speed.toNumber();
 			}
-			approachspd = metric ? Math.round(speedInfo[0] * 3.6) : Math.round(speedInfo[0] * 2.23694);
+			approachspd = metric ? Math.round(speedInfo[0] * 3.6) : Math.round(speedInfo[0] * 2.23694);  //from meters per second to kph or mph
 			
 			// it's possible info.currentSpeed is null before sat signal established ... so let's use a local var instead of info.currentSpeed directly
 			var currentSpeed = 0;
@@ -158,7 +158,7 @@ class MyBikeTrafficFitContributions {
 				}
 			}
 			// update dist no matter what
-			dist = metric?rangeInfo[0]:rangeInfo[0]*3.28084;
+			dist = metric?rangeInfo[0]:rangeInfo[0]*3.28084;  //either meters or convert to feet
 			crossedthresh = rangeInfo[0] < THRESH;
 			lasttrackcnt=trackcnt;
 			countDataField.setData(count);			

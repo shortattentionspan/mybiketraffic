@@ -25,4 +25,13 @@
     <string id="ml3_aspd">Abs</string>
     <string id="ml3_lspd">LAST</string>
     <string id="ml3_dist">Dist</string>
+
+    <string id="Settings">Settings</string>
+
+    <string id="displayTotal">Display Cumulative Vehicles</string>
+    <string id="displayLap">Display Lap</string>
+    <string id="displaySpeedRelative">Display Relative Speed</string>
+    <string id="displaySpeedAbsolute">Display Absolute Speed</string>
+    <string id="displaySpeedLast">Diasplay Speed of Last Vehicle</string>
+    <string id="displayClosestDist">Display Distance of Closest Vehicle</string>        
 </strings>

@@ -56,7 +56,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	// this is where all the real computational work happens - MyBikeTrafficFitConributions
 	hidden var mFitContributor; 
 	
-    function initialize(properties) {
+    function initialize() { //properties) {
         DataField.initialize();
         
         // get device settings to determine whether metric or statue units
@@ -64,15 +64,15 @@ class MyBikeTrafficView extends WatchUi.DataField {
         metric = sys.distanceUnits != System.UNIT_STATUTE;
 
         // get app settings (passed from the Application class when constructing this view) to determine which fields to display
-        whichFields[0] = properties[0] ? 1 : 0;
+        /*whichFields[0] = 0 ; //properties[0] ? 1 : 0;
         whichFields[1] = properties[1] ? 1 : 0;
-        whichFields[2] = properties[2] ? 1 : 0;
+        whichFields[2] = 1 ; //properties[2] ? 1 : 0;
         whichFields[3] = properties[3] ? 1 : 0;
 		whichFields[4] = properties[4] ? 1 : 0;
-		whichFields[5] = properties[5] ? 1 : 0;
+		whichFields[5] = 1 ; //properties[5] ? 1 : 0;*/
         
         // manually set how many and which fields visible to debug drawing the layout
-        // whichFields = [1, 1, 1, 0, 0];
+         whichFields = [0, 0, 1, 0, 0, 1];
         
         // for simplicity, let's count how many fields are displayed
         var i;
@@ -84,7 +84,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
         // setup the labels based on how many fields displayed
         switch (numFields) {
         	case 0:
-        		whichFields[0] = 1;
+        		whichFields[2] = 1;
         		numFields = 1;
         		// no break here so that we also setup the labels correctly by executing case 1
         	case 1:
