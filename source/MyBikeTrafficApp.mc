@@ -1,3 +1,4 @@
+// Modified by Mark Huie, 2026: optional radar graph display mode (see RadarGraph.mc).
 using Toybox.Application;
 
 class MyBikeTrafficApp extends Application.AppBase {
@@ -26,7 +27,7 @@ class MyBikeTrafficApp extends Application.AppBase {
             Application.Properties.getValue("displaySpeedLastPosition"),
             Application.Properties.getValue("displayClosestDistPosition")
         ];
-        var view = new MyBikeTrafficView(displayPositions, Application.Properties.getValue("displayDebugStatus"), Application.Properties.getValue("autoOrientation"), Application.Properties.getValue("autoLabelSize"), Application.Properties.getValue("autoValueSize"), _getConnectionBehaviorMode());
+        var view = new MyBikeTrafficView(displayPositions, Application.Properties.getValue("displayDebugStatus"), Application.Properties.getValue("autoOrientation"), Application.Properties.getValue("autoLabelSize"), Application.Properties.getValue("autoValueSize"), _getConnectionBehaviorMode(), Application.Properties.getValue("displayMode"), Application.Properties.getValue("graphRange"));
         return [ view, new MyBikeTrafficViewDelegate(view) ];
     }
 

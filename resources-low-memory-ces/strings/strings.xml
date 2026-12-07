@@ -1,3 +1,4 @@
+<!-- Modified by Mark Huie, 2026: added graph display mode strings. -->
 <strings>
     <string id="AppName">MyBikeTraffic</string>
     <string id="mybiketraffic_count_label">Počet vozidel</string>
@@ -58,4 +59,15 @@
     <string id="ml3_aspd">ABS</string>
     <string id="ml3_lspd">RPV</string>
     <string id="ml3_dist">DIST</string>
+
+    <string id="groupGraph">Režim grafu</string>
+    <string id="groupGraphDescription">Místo čísel zobrazí graf vzdálenosti vozidel v čase. Vybraná pole se zobrazí spolu s grafem.</string>
+    <string id="displayModeTitle">Režim zobrazení</string>
+    <string id="modeText">Text (čísla)</string>
+    <string id="modeGraph">Graf (vzdálenost v čase)</string>
+    <string id="graphRangeTitle">Rozsah vzdálenosti grafu</string>
+    <string id="range50">50 m (165 ft)</string>
+    <string id="range100">100 m (330 ft)</string>
+    <string id="range150">150 m (490 ft)</string>
+    <string id="range200">200 m (655 ft)</string>
 </strings>

@@ -1,3 +1,4 @@
+// Modified by Mark Huie, 2026: optional radar graph display mode (see RadarGraph.mc).
 using Toybox.WatchUi;
 using Toybox.Graphics;
 using Toybox.Lang;
@@ -46,6 +47,16 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	
 	// this is where all the real computational work happens - MyBikeTrafficFitConributions
 	hidden var mFitContributor as MyBikeTrafficFitContributions or Null;
+	// optional graph mode (see RadarGraph.mc)
+	hidden var mGraph as RadarGraph or Null;
+	hidden var mGraphLabels as Lang.Array<Lang.String> or Null;
+	hidden var mGraphX = 0;
+	hidden var mGraphY = 0;
+	hidden var mGraphW = 0;
+	hidden var mGraphH = 0;
+	hidden var mColField = -1; // text field shown in the right-hand column of a full-width graph field (-1 = none)
+	hidden var mColX = 0;
+	hidden var mColFont = Graphics.FONT_XTINY;
 	const FIELD_TOTAL = 0;
 	const FIELD_LAP = 1;
 	const FIELD_SPEED_RELATIVE = 2;
@@ -53,8 +64,13 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	const FIELD_SPEED_LAST = 4;
 	const FIELD_DISTANCE_CLOSEST = 5;
 	
-	function initialize(displayPositions as Lang.Array, debugStatus as Lang.Boolean or Null, autoOrientation as Lang.Number, autoLabelSize as Lang.Number, autoValueSize as Lang.Number, connectionBehaviorMode as Lang.Number or Null) {
+	function initialize(displayPositions as Lang.Array, debugStatus as Lang.Boolean or Null, autoOrientation as Lang.Number, autoLabelSize as Lang.Number, autoValueSize as Lang.Number, connectionBehaviorMode as Lang.Number or Null, displayMode as Lang.Number or Null, graphRange as Lang.Number or Null) {
         DataField.initialize();
+
+		// graph mode (displayMode 1) replaces the text layout with a distance-vs-time plot; text stays the default
+		if (displayMode == 1) {
+			mGraph = new RadarGraph((graphRange == null || graphRange < 20 || graphRange > 250) ? 150 : graphRange);
+		}
         
         // get device settings to determine whether metric or statue units
         var sys = System.getDeviceSettings();
@@ -309,6 +325,9 @@ class MyBikeTrafficView extends WatchUi.DataField {
     // 	2. displaying one or two fields, can go side-by-side, or (three fields if wide-layout)
     function onLayout(dc) {
         var width = dc.getWidth();
+		if (mGraph != null) {
+			_layoutGraph(dc, width, dc.getHeight());
+		}
 		var height = dc.getHeight() - _getStatusReserveHeight(dc);
         var top = 5;
         
@@ -379,6 +398,10 @@ class MyBikeTrafficView extends WatchUi.DataField {
 
 		var fitContributor = _ensureFitContributor();
 		fitContributor.compute(info);
+		if (mGraph != null) {
+			// one graph column per compute() call (about once a second)
+			mGraph.addSample(fitContributor.bikeRadar.getRadarInfo());
+		}
         // see if we need to update fonts
 
 		var newtotalDigits = 0;
@@ -450,6 +473,11 @@ class MyBikeTrafficView extends WatchUi.DataField {
         // The following two lines are probably unnecessary b/c View.onUpdate(dc) does this ... but JUST IN CASE...
         dc.setColor(fgColor, bgColor);
         dc.clear();
+
+		if (mGraph != null) {
+			_drawGraph(dc, fgColor, bgColor, [countstr, lapstr, spdstr, absstr, laststr, diststr], ["", "", unitsstr, unitsstr, unitsstr, dunitsstr]);
+			return;
+		}
         
         // flag var for displaying units at appropriate place(s)
         var speedflag = false;
@@ -528,6 +556,108 @@ class MyBikeTrafficView extends WatchUi.DataField {
 		}
     }
     
+	// Graph mode layout: a gutter round the plot, plus a right-hand value column when the field spans the screen width.
+	hidden function _layoutGraph(dc as Graphics.Dc, width as Lang.Number, height as Lang.Number) as Void {
+		var left = 8;
+		var right = 8;
+		var top = 6;
+		var bottom = 4;
+		var flags = getObscurityFlags();
+		if (flags & OBSCURE_LEFT) { left = left + width / 10; }
+		if (flags & OBSCURE_RIGHT) { right = right + width / 10; }
+		if (flags & OBSCURE_TOP) { top = top + height / 8; }
+		if (flags & OBSCURE_BOTTOM) { bottom = bottom + height / 8; }
+
+		// the column shows the field in position 1, or absolute speed if nothing is in position 1
+		mColField = -1;
+		if (width >= System.getDeviceSettings().screenWidth - 4 && height >= 30) {
+			mColField = FIELD_SPEED_ABSOLUTE;
+			for (var f = 0; f < fieldPositions.size(); f++) {
+				if (fieldPositions[f] == 1) {
+					mColField = f;
+				}
+			}
+			var colW = width * 3 / 10;
+			mColX = width - right - colW;
+			var labelH = dc.getFontHeight(Graphics.FONT_XTINY);
+			mColFont = Graphics.FONT_XTINY;
+			for (var i = fonts.size() - 1; i > 0; i--) {
+				var dim = dc.getTextDimensions("888", fonts[i]);
+				if (dim[0] <= colW - 6 && dim[1] <= height - labelH) {
+					mColFont = fonts[i];
+					break;
+				}
+			}
+			right = right + colW + 4;
+		}
+		mGraphX = left;
+		mGraphY = top;
+		mGraphW = width - left - right;
+		mGraphH = height - top - bottom;
+	}
+
+	// values[] and units[] hold the display strings for each field (FIELD_* indexes)
+	hidden function _drawGraph(dc as Graphics.Dc, fgColor, bgColor, values as Lang.Array<Lang.String>, units as Lang.Array<Lang.String>) as Void {
+		if (mGraphW <= 0) {
+			_layoutGraph(dc, dc.getWidth(), dc.getHeight());
+		}
+		if (mGraphLabels == null) {
+			mGraphLabels = _loadLabels(3);
+		}
+		var labels = mGraphLabels as Lang.Array<Lang.String>;
+		var graph = mGraph as RadarGraph;
+		var gridColor = (bgColor == Graphics.COLOR_WHITE) ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY;
+		graph.draw(dc, mGraphX, mGraphY, mGraphW, mGraphH, fgColor, gridColor, metric);
+
+		var font = Graphics.FONT_XTINY;
+		var fh = dc.getFontHeight(font);
+		if (graph.noRadar()) {
+			// nothing to plot yet: show the radar status instead (START before the timer runs)
+			var status = "START";
+			if (mPendingResetTap) {
+				status = "TAP AGAIN";
+			} else if (mFitContributor != null) {
+				status = mFitContributor.bikeRadar.getDisplayStatus();
+			}
+			dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
+			dc.drawText(mGraphX + mGraphW / 2, mGraphY + (mGraphH - fh) / 2, font, status, Graphics.TEXT_JUSTIFY_CENTER);
+		}
+
+		// right-hand column on full-width fields: small label on top, large value below
+		if (mColField >= 0) {
+			var cx = mColX + (dc.getWidth() - mColX) / 2;
+			dc.setColor(gridColor, Graphics.COLOR_TRANSPARENT);
+			dc.drawText(cx, 0, font, labels[mColField], Graphics.TEXT_JUSTIFY_CENTER);
+			dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
+			dc.drawText(cx, fh + (dc.getHeight() - fh) / 2, mColFont, values[mColField], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+			if (units[mColField].length() > 0) {
+				var vw = dc.getTextWidthInPixels(values[mColField], mColFont);
+				dc.drawText(cx + vw / 2 + 2, dc.getHeight() - fh - 1, font, units[mColField], Graphics.TEXT_JUSTIFY_LEFT);
+			}
+		}
+
+		// the other selected fields, in the chosen order, along the bottom of the plot; fields that don't fit are left off
+		if (mGraphH > fh * 2) {
+			var line = "";
+			for (var n = 0; n < displayedFields.size(); n++) {
+				var f = displayedFields[n];
+				if (f == mColField) {
+					continue;
+				}
+				var item = labels[f] + " " + values[f] + units[f];
+				var next = line.length() == 0 ? item : line + "  " + item;
+				if (dc.getTextWidthInPixels(next, font) > mGraphW - 6) {
+					break;
+				}
+				line = next;
+			}
+			if (line.length() > 0) {
+				dc.setColor(fgColor, bgColor); // solid background so the text stays readable over the plot
+				dc.drawText(mGraphX + 2, mGraphY + mGraphH - fh - 1, font, line, Graphics.TEXT_JUSTIFY_LEFT);
+			}
+		}
+	}
+
     // activity has ended
     // handle resetting count to 0 after activity has ended
     function onTimerReset() {

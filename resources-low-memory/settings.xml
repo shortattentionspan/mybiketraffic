@@ -1,3 +1,4 @@
+<!-- Modified by Mark Huie, 2026: added graph display mode settings. -->
 <resources>
 	<properties>
 		<property id="displayTotalPosition" type="number">1</property>
@@ -11,6 +12,8 @@
 		<property id="autoOrientation" type="number">-1</property>
 		<property id="autoLabelSize" type="number">-2</property>
 		<property id="autoValueSize" type="number">-1</property>
+		<property id="displayMode" type="number">0</property>
+		<property id="graphRange" type="number">150</property>
 	</properties>
 
 	<strings>
@@ -46,6 +49,17 @@
 	 	<string id="NumMedium">Large+</string>
 	 	<string id="NumHot">Extra Large</string>
 	 	<string id="NumThaiHot">Huge</string>
+
+		<string id="groupGraph">Graph mode</string>
+		<string id="groupGraphDescription">Show a distance-vs-time plot of the radar vehicles instead of the numbers. The selected fields are shown with the graph.</string>
+		<string id="displayModeTitle">Display mode</string>
+		<string id="modeText">Text (numbers)</string>
+		<string id="modeGraph">Graph (distance vs time)</string>
+		<string id="graphRangeTitle">Graph distance range</string>
+		<string id="range50">50 m (165 ft)</string>
+		<string id="range100">100 m (330 ft)</string>
+		<string id="range150">150 m (490 ft)</string>
+		<string id="range200">200 m (655 ft)</string>
 	</strings>
 
 	<settings>
@@ -95,6 +109,10 @@
 			<setting propertyKey="@Properties.displaySpeedLastPosition" title="@Strings.speedTitleLast"><settingConfig type="list"><listEntry value="0">@Strings.Off</listEntry><listEntry value="1">1</listEntry><listEntry value="2">2</listEntry><listEntry value="3">3</listEntry><listEntry value="4">4</listEntry><listEntry value="5">5</listEntry><listEntry value="6">6</listEntry></settingConfig></setting>
 			<setting propertyKey="@Properties.displayClosestDistPosition" title="@Strings.distanceTitle"><settingConfig type="list"><listEntry value="0">@Strings.Off</listEntry><listEntry value="1">1</listEntry><listEntry value="2">2</listEntry><listEntry value="3">3</listEntry><listEntry value="4">4</listEntry><listEntry value="5">5</listEntry><listEntry value="6">6</listEntry></settingConfig></setting>
 			<setting propertyKey="@Properties.displayDebugStatus" title="@Strings.debugStatusTitle"><settingConfig type="boolean" /></setting>
+	    </group>
+	    <group id="groupGraph" title="@Strings.groupGraph" description="@Strings.groupGraphDescription">
+			<setting propertyKey="@Properties.displayMode" title="@Strings.displayModeTitle"><settingConfig type="list"><listEntry value="0">@Strings.modeText</listEntry><listEntry value="1">@Strings.modeGraph</listEntry></settingConfig></setting>
+			<setting propertyKey="@Properties.graphRange" title="@Strings.graphRangeTitle"><settingConfig type="list"><listEntry value="50">@Strings.range50</listEntry><listEntry value="100">@Strings.range100</listEntry><listEntry value="150">@Strings.range150</listEntry><listEntry value="200">@Strings.range200</listEntry></settingConfig></setting>
 	    </group>
 	    <group id="groupConnection" title="@Strings.groupConnection" description="@Strings.groupConnectionDescription">
 			<setting propertyKey="@Properties.radarCompatibilityMessage" title="@Strings.rearVue820Title">
