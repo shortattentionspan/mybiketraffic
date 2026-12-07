@@ -205,9 +205,9 @@ class RadarGraph {
 		dc.setPenWidth(1);
 
 		// the cyclist at time 0, distance 0: a blue arrow pointing up (direction of travel) with a 1 px black
-		// outline, centred on the top right corner of the frame
+		// outline, on the top right corner of the frame
 		var cx = x + w - 1;
-		var arrow = [[cx, y - 6], [cx + 5, y + 5], [cx, y + 2], [cx - 5, y + 5]];
+		var arrow = [[cx, y - 4], [cx + 4, y + 5], [cx, y + 2], [cx - 4, y + 5]]; // fits the 4 px top gutter
 		dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
 		dc.fillPolygon(arrow);
 		dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
