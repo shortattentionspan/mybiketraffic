@@ -558,9 +558,9 @@ class MyBikeTrafficView extends WatchUi.DataField {
     
 	// Graph mode layout: a gutter round the plot, plus a right-hand value column when the field spans the screen width.
 	hidden function _layoutGraph(dc as Graphics.Dc, width as Lang.Number, height as Lang.Number) as Void {
-		var left = 12;
+		var left = 5;
 		var right = 8;
-		var top = 12;
+		var top = 4;
 		var bottom = 4;
 		var flags = getObscurityFlags();
 		if (flags & OBSCURE_LEFT) { left = left + width / 10; }
@@ -588,7 +588,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
 					break;
 				}
 			}
-			right = right + colW + 4;
+			right = right + colW + 10; // graph border lines up with the built-in Edge graph fields
 		}
 		mGraphX = left;
 		mGraphY = top;
