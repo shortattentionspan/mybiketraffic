@@ -108,9 +108,11 @@ class RadarGraph {
 	function draw(dc, x, y, w, h, fgColor, gridColor, metric) {
 		dc.setPenWidth(1);
 
-		// frame
+		// frame on the top and sides only (open at the far-distance end)
 		dc.setColor(gridColor, Graphics.COLOR_TRANSPARENT);
-		dc.drawRectangle(x, y, w, h);
+		dc.drawLine(x, y, x + w, y);
+		dc.drawLine(x, y, x, y + h);
+		dc.drawLine(x + w - 1, y, x + w - 1, y + h);
 
 		// distance grid lines, labelled on the left (the oldest part of the plot)
 		var step = metric ? 50.0 : 60.96; // 50 m or 200 ft
@@ -132,7 +134,8 @@ class RadarGraph {
 
 		// vehicles, newest column at the right edge
 		dc.setPenWidth(2);
-		var xpos = x + w - 2;
+		var xNow = x + w - 4; // newest column, leaving room for the 3 px dots and the cyclist marker
+		var xpos = xNow;
 		var k = 0;
 		while (k < mFilled && xpos > x) {
 			var idx = (mHead - 1 - k + mCols * 2) % mCols;
@@ -176,6 +179,10 @@ class RadarGraph {
 							}
 						}
 					}
+					if (k == 0) {
+						// current position of each vehicle: a 3 px dot
+						dc.fillRectangle(xpos - 1, py - 1, 3, 3);
+					}
 					if (best > 0) {
 						// a car that just came into the plotted range is joined to the bottom edge
 						if (best > mRangeM) {
@@ -183,7 +190,7 @@ class RadarGraph {
 						}
 						var ppy = y + 1 + (best * (h - 2) / mRangeM);
 						dc.drawLine(xpos - COL_W, ppy, xpos, py);
-					} else {
+					} else if (k > 0) {
 						dc.fillRectangle(xpos - 1, py - 1, 2, 2);
 					}
 				}
@@ -192,5 +199,9 @@ class RadarGraph {
 			k++;
 		}
 		dc.setPenWidth(1);
+
+		// the cyclist at time 0, distance 0: an arrow pointing up (direction of travel) in the top right corner
+		dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
+		dc.fillPolygon([[xNow, y + 1], [xNow - 4, y + 8], [xNow, y + 6], [xNow + 4, y + 8]]);
 	}
 }

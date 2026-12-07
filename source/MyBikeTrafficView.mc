@@ -52,6 +52,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	hidden var labelY as Lang.Array<Lang.Numeric> = [0, 0]; // array of Y coordinates (only two entries for horizontal layout strategy, as many entries as data values being displayed for horizontal layout)
 	hidden var numFields = 0; // this ends up being a count of the array below which is read from the app settings
 	hidden var displayedFields as Lang.Array<Lang.Number> = [0]; // field ids in the order the user chose
+	hidden var mPositions as Lang.Array<Lang.Number> = [1, 0, 0, 2, 0, 0]; // position setting of each field (0 = off)
 	hidden var whichFields as Lang.Array<Lang.Number> = [1, 0, 0, 0, 0, 0]; // positional array ... position 0 - total count, position 1 - lap count, position 2 - approach speed, position 3 - absolute vehicle speed, position 4 - last vehicle speed, position 5 - closest vehicle distance... 0 means don't include, 1 means include ... if ALL FOUR are zero then just display total count 
 	
 	hidden var testString = "8";   // start out using small text string for font layout ... change this as the counts get larger
@@ -67,6 +68,9 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	hidden var mGraphY = 0;
 	hidden var mGraphW = 0;
 	hidden var mGraphH = 0;
+	hidden var mColField = -1; // text field shown in the right-hand column of a full-width graph field (-1 = no column)
+	hidden var mColX = 0;      // left edge of that column
+	hidden var mColFont = Graphics.FONT_XTINY;
 	hidden var mDemoT = 0; // only used by the simulator demo build
 
     function initialize(properties as Lang.Array) {
@@ -87,6 +91,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
         	}
         }
         for (var f = 0; f < whichFields.size(); f++) {
+        	mPositions[f] = properties[f] == null ? 0 : properties[f];
         	whichFields[f] = (properties[f] != null && properties[f] > 0) ? 1 : 0;
         	if (properties[f] != null && properties[f] > whichFields.size()) {
         		displayedFields.add(f);
@@ -163,7 +168,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
         var width = dc.getWidth();
         var height = dc.getHeight();
         if (mGraph != null) {
-        	layoutGraph(width, height);
+        	layoutGraph(dc, width, height);
         }
         var top = 5;
 //        mLabelDebug = width + " " + height + " " + top;
@@ -221,17 +226,40 @@ class MyBikeTrafficView extends WatchUi.DataField {
 
     // plot area for graph mode: a small border all round, pulled in further on
     // the sides of the field that are clipped by a round screen
-    function layoutGraph(width, height) {
-    	var border = 3;
+    function layoutGraph(dc as Graphics.Dc, width, height) {
+    	var left = 8;
+    	var right = 8;
+    	var top = 6;
+    	var bottom = 4;
     	var flags = getObscurityFlags();
-    	var left = border;
-    	var right = border;
-    	var top = border;
-    	var bottom = border;
     	if (flags & OBSCURE_LEFT) { left = left + width / 10; }
     	if (flags & OBSCURE_RIGHT) { right = right + width / 10; }
     	if (flags & OBSCURE_TOP) { top = top + height / 8; }
     	if (flags & OBSCURE_BOTTOM) { bottom = bottom + height / 8; }
+
+    	// a field that spans the whole screen width gets a right-hand column showing one text field:
+    	// the one in position 1, or absolute speed if nothing is in position 1
+    	mColField = -1;
+    	if (width >= System.getDeviceSettings().screenWidth - 4 && height >= 30) {
+    		mColField = 3;
+    		for (var f = 0; f < whichFields.size(); f++) {
+    			if (mPositions[f] == 1) {
+    				mColField = f;
+    			}
+    		}
+    		var colW = width * 3 / 10;
+    		mColX = width - right - colW;
+    		var labelH = dc.getFontHeight(Graphics.FONT_XTINY);
+    		mColFont = Graphics.FONT_XTINY;
+    		for (var i = fonts.size() - 1; i > 0; i--) {
+    			var dim = dc.getTextDimensions("888", fonts[i]);
+    			if (dim[0] <= colW - 6 && dim[1] <= height - labelH) {
+    				mColFont = fonts[i];
+    				break;
+    			}
+    		}
+    		right = right + colW + 4;
+    	}
     	mGraphX = left;
     	mGraphY = top;
     	mGraphW = width - left - right;
@@ -339,7 +367,7 @@ class MyBikeTrafficView extends WatchUi.DataField {
         dc.clear();
 
         if (mGraph != null) {
-        	drawGraph(dc, fgColor, bgColor, [countstr, lapstr, spdstr + unitsstr, absstr + unitsstr, laststr + unitsstr, diststr + dunitsstr]);
+        	drawGraph(dc, fgColor, bgColor, lblColor, [countstr, lapstr, spdstr, absstr, laststr, diststr], ["", "", unitsstr, unitsstr, unitsstr, dunitsstr]);
         	return;
         }
 
@@ -437,10 +465,10 @@ class MyBikeTrafficView extends WatchUi.DataField {
 	    }
     }
     
-    // values[] holds the display strings for each text field (same indexes as whichFields)
-    function drawGraph(dc, fgColor, bgColor, values as Lang.Array<Lang.String>) {
+    // values[] and units[] hold the display strings for each text field (same indexes as whichFields)
+    function drawGraph(dc, fgColor, bgColor, lblColor, values as Lang.Array<Lang.String>, units as Lang.Array<Lang.String>) {
     	if (mGraphW <= 0) {
-    		layoutGraph(dc.getWidth(), dc.getHeight());
+    		layoutGraph(dc, dc.getWidth(), dc.getHeight());
     	}
     	var gridColor = (bgColor == Graphics.COLOR_WHITE) ? Graphics.COLOR_LT_GRAY : Graphics.COLOR_DK_GRAY;
     	mGraph.draw(dc, mGraphX, mGraphY, mGraphW, mGraphH, fgColor, gridColor, metric);
@@ -451,13 +479,32 @@ class MyBikeTrafficView extends WatchUi.DataField {
     		dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
     		dc.drawText(mGraphX + mGraphW / 2, mGraphY + (mGraphH - fh) / 2, font, "No radar", Graphics.TEXT_JUSTIFY_CENTER);
     	}
-    	// the selected text fields, in the chosen order, along the bottom edge (far range, oldest data);
+
+    	// right-hand column on full-width fields: label on top, large value below
+    	if (mColField >= 0) {
+    		var colW = dc.getWidth() - mColX;
+    		var cx = mColX + colW / 2;
+    		dc.setColor(lblColor, Graphics.COLOR_TRANSPARENT);
+    		dc.drawText(cx, 0, font, mLabelsTHREE[mColField], Graphics.TEXT_JUSTIFY_CENTER);
+    		dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
+    		var vy = fh + (dc.getHeight() - fh) / 2;
+    		dc.drawText(cx, vy, mColFont, values[mColField], Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    		if (units[mColField].length() > 0) {
+    			var vw = dc.getTextWidthInPixels(values[mColField], mColFont);
+    			dc.drawText(cx + vw / 2 + 2, dc.getHeight() - fh - 1, font, units[mColField], Graphics.TEXT_JUSTIFY_LEFT);
+    		}
+    	}
+
+    	// the other selected text fields, in the chosen order, along the bottom edge (far range, oldest data);
     	// fields that don't fit in the width are left off
     	if (mGraphH > fh * 2) {
     		var line = "";
     		for (var n = 0; n < displayedFields.size(); n++) {
     			var f = displayedFields[n];
-    			var item = mLabelsTHREE[f] + " " + values[f];
+    			if (f == mColField) {
+    				continue;
+    			}
+    			var item = mLabelsTHREE[f] + " " + values[f] + units[f];
     			var next = line.length() == 0 ? item : line + "  " + item;
     			if (dc.getTextWidthInPixels(next, font) > mGraphW - 6) {
     				break;
