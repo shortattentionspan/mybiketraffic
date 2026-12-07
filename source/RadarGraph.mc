@@ -160,10 +160,6 @@ class RadarGraph {
 							}
 						}
 					}
-					if (k == 0) {
-						// current position of each vehicle: a 3 px dot
-						dc.fillRectangle(xpos - 1, py - 1, 3, 3);
-					}
 					if (best > 0) {
 						// a car that just came into the plotted range is joined to the bottom edge
 						if (best > mRangeM) {
@@ -173,6 +169,14 @@ class RadarGraph {
 						dc.drawLine(xpos - COL_W, ppy, xpos, py);
 					} else if (k > 0) {
 						dc.fillRectangle(xpos - 1, py - 1, 2, 2);
+					}
+					if (k == 0) {
+						// current position of each vehicle: a 7 px dot with a 1 px black outline, drawn over its line
+						dc.fillCircle(xpos, py, 3);
+						dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+						dc.setPenWidth(1);
+						dc.drawCircle(xpos, py, 3);
+						dc.setPenWidth(2);
 					}
 				}
 			}
