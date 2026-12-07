@@ -200,8 +200,16 @@ class RadarGraph {
 		}
 		dc.setPenWidth(1);
 
-		// the cyclist at time 0, distance 0: an arrow pointing up (direction of travel) in the top right corner
-		dc.setColor(fgColor, Graphics.COLOR_TRANSPARENT);
-		dc.fillPolygon([[xNow, y + 1], [xNow - 4, y + 8], [xNow, y + 6], [xNow + 4, y + 8]]);
+		// the cyclist at time 0, distance 0: a blue arrow pointing up (direction of travel) with a 1 px black
+		// outline, centred on the top right corner of the frame
+		var cx = x + w - 1;
+		var arrow = [[cx, y - 6], [cx + 5, y + 5], [cx, y + 2], [cx - 5, y + 5]];
+		dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
+		dc.fillPolygon(arrow);
+		dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+		for (var a = 0; a < arrow.size(); a++) {
+			var b = arrow[(a + 1) % arrow.size()];
+			dc.drawLine(arrow[a][0], arrow[a][1], b[0], b[1]);
+		}
 	}
 }

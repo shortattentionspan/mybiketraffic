@@ -227,9 +227,9 @@ class MyBikeTrafficView extends WatchUi.DataField {
     // plot area for graph mode: a small border all round, pulled in further on
     // the sides of the field that are clipped by a round screen
     function layoutGraph(dc as Graphics.Dc, width, height) {
-    	var left = 8;
+    	var left = 12;
     	var right = 8;
-    	var top = 6;
+    	var top = 12;
     	var bottom = 4;
     	var flags = getObscurityFlags();
     	if (flags & OBSCURE_LEFT) { left = left + width / 10; }
