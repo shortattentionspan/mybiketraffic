@@ -134,7 +134,7 @@ class RadarGraph {
 
 		// vehicles, newest column at the right edge
 		dc.setPenWidth(2);
-		var xNow = x + w - 4; // newest column, leaving room for the 3 px dots and the cyclist marker
+		var xNow = x + w - 1; // newest column sits on the right border line, so the current-position dots are centred on it
 		var xpos = xNow;
 		var k = 0;
 		while (k < mFilled && xpos > x) {
